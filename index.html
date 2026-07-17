@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BL Bank</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/> 
+    <link rel="stylesheet" href="css/style.css">
+
+
+</head>
+<body>
+<div class="mesh"></div>
+<div id="toasts"></div>
+<div id="modal-wrap" style="display:none"></div>
+<div class="shell">
+
+<header class="hdr reveal d1">
+  <div>
+    <div class="logo-eye">// sistema de controle financeiro</div>
+    <div class="logo">BL BANK</div>
+  </div>
+  <div class="hdr-r">
+    <span class="month-badge" id="hdr-month"></span>
+    <span style="font-size:.73rem;color:var(--ghost)">&#x271D;  Fé em Deus, que ele é justo</span>
+  </div>
+</header>
+
+<div class="nav-tabs reveal d2">
+  <button class="tab active" data-page="dashboard">Inicio</button>
+  <button class="tab" data-page="lancamentos"> Lan&ccedil;amentos</button>
+  <button class="tab" data-page="metas">Metas</button>
+  <button class="tab" data-page="patrimonio">Patrim&ocirc;nio</button>
+  <button class="tab" data-page="relatorios">Relat&oacute;rios</button>
+  <button class="tab" data-page="config">&#x2699;&#xFE0F; Config</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="month-filter-row reveal d2">
+    <label>Per&iacute;odo</label>
+    <select id="month-filter"></select>
+  </div>
+  <div id="alerts"></div>
+  <div class="kpi-strip reveal d2" style="margin-bottom:4px">
+    <div class="kpi">
+      <div class="kpi-accent" style="background:linear-gradient(90deg,var(--lime),var(--cyan))"></div>
+      <div class="kpi-lbl">Renda</div>
+      <div class="kpi-val" id="kv-income" style="color:var(--lime)">R$ &mdash;</div>
+      <div class="kpi-sub">Receita do m&ecirc;s</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:linear-gradient(90deg,var(--coral),#ff9060)"></div>
+      <div class="kpi-lbl">Gastos</div>
+      <div class="kpi-val" id="kv-exp" style="color:var(--coral)">R$ 0,00</div>
+      <div class="kpi-sub" id="kv-exp-pct">0% da renda</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" id="bal-accent" style="background:linear-gradient(90deg,var(--cyan),var(--lime))"></div>
+      <div class="kpi-lbl">Saldo</div>
+      <div class="kpi-val" id="kv-bal">R$ &mdash;</div>
+      <div class="kpi-sub" id="kv-bal-sub">Renda &minus; Gastos</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-accent" style="background:linear-gradient(90deg,var(--lav),#c4b5fd)"></div>
+      <div class="kpi-lbl">Investido</div>
+      <div class="kpi-val" id="kv-invest" style="color:var(--lav)">R$ 0,00</div>
+      <div class="kpi-sub">Total aportado</div>
+    </div>
+  </div>
+  <!-- SCORE RING compacto -->
+  <div class="forecast-bar reveal d3" style="padding:14px 20px">
+    <div class="score-ring-wrap" style="width:100%">
+      <div class="score-ring">
+        <svg viewBox="0 0 84 84" width="84" height="84">
+          <circle class="ring-bg" cx="42" cy="42" r="34"/>
+          <circle class="ring-fill" id="score-ring-fill" cx="42" cy="42" r="34" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-num" id="score-num">&mdash;</div>
+          <div class="score-denom">/100</div>
+        </div>
+      </div>
+      <div style="flex:1">
+        <div style="font-family:var(--fm);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ghost);margin-bottom:8px">Score</div>
+        <div id="score-items" style="display:flex;flex-direction:column;gap:5px"></div>
+      </div>
+    </div>
+  </div>
+  <!-- INSIGHTS PANEL -->
+  <div class="insights-panel reveal d3" id="insights-panel"></div>
+  <div class="g2" style="margin-top:16px">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card reveal d3">
+        <div class="sec-lbl">Regra 50 &middot; 30 &middot; 20</div>
+        <div id="rule-bars"><div class="empty"><div class="empty-g">&#x25D1;</div><p>Informe sua renda</p></div></div>
+      </div>
+      <div class="card reveal d4">
+        <div class="sec-lbl">Score</div>
+        <div style="text-align:center;padding:6px 0">
+          <div id="score-num2" style="font-family:var(--fd);font-size:3rem;letter-spacing:.02em">&mdash;</div>
+          <div style="font-family:var(--fm);font-size:.6rem;color:var(--ghost);margin-bottom:12px">PONTUA&Ccedil;&Atilde;O FINANCEIRA</div>
+        </div>
+        <div id="score-detail"></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card reveal d3">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <div class="card-title">Distribui&ccedil;&atilde;o</div>
+          <div id="chart-total" style="font-family:var(--fm);font-size:.63rem;color:var(--mist)">TOTAL R$ 0,00</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="pie-chart"></canvas>
+          <div id="pie-empty" class="empty" style="display:none;position:absolute"><div class="empty-g">&#x25CE;</div><p>Sem gastos</p></div>
+        </div>
+      </div>
+      <div class="card reveal d4">
+        <div class="card-title">Maiores Gastos</div>
+        <div id="top-list"><div class="empty"><div class="empty-g">&#x2191;</div><p>Nenhum gasto</p></div></div>
+      </div>
+    </div>
+  </div>
+  <!-- TOP CATEGORY BANNER -->
+  <div id="top-cat-banner-wrap" style="margin-top:16px"></div>
+
+  <!-- DAYS REMAINING BAR -->
+  <div id="days-bar-wrap"></div>
+
+  <div class="card reveal d5" style="margin-top:4px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+      <div class="card-title" style="margin:0">Hist&oacute;rico</div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span id="hist-count" style="font-family:var(--fm);font-size:.6rem;color:var(--mist)"></span>
+        <button class="btn btn-wa btn-sm" onclick="shareWhatsApp()">&#x1F4F2; WhatsApp</button>
+        <button class="btn btn-glass btn-sm" onclick="exportXLSX()">&#x2B07; XLSX</button>
+        <button class="btn btn-glass btn-sm" onclick="document.getElementById('csv-in').click()">&#x2B06; CSV</button>
+        <input type="file" id="csv-in" accept=".csv" style="display:none"/>
+      </div>
+    </div>
+    <div id="tx-list"><div class="empty"><div class="empty-g">&#x1F4C2;</div><p>Nenhum lan&ccedil;amento</p></div></div>
+  </div>
+</div>
+
+<!-- LANCAMENTOS -->
+<div class="page" id="page-lancamentos">
+  <div class="g2" style="margin-top:4px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card reveal d2">
+        <div class="sec-lbl">Renda do M&ecirc;s</div>
+        <div class="income-num" id="inc-display">R$ &mdash;</div>
+        <div class="income-row">
+          <input type="number" id="income-input" placeholder="Ex: 3500" min="0" step="0.01"/>
+          <button class="btn btn-lime" onclick="saveIncome()">&#x2713; Salvar</button>
+        </div>
+      </div>
+      <div id="rec-suggest-wrap"></div>
+      <div class="card reveal d3">
+        <div class="card-title">Novo Lan&ccedil;amento</div>
+        <div class="fg">
+          <label>Descri&ccedil;&atilde;o</label>
+          <input type="text" id="exp-desc" placeholder="Ex: Mercado, Uber, Netflix..." maxlength="80"/>
+        </div>
+        <div class="g2r">
+          <div class="fg"><label>Valor (R$)</label><input type="number" id="exp-val" placeholder="0,00" min="0.01" step="0.01"/></div>
+          <div class="fg"><label>Data</label><input type="date" id="exp-date"/></div>
+        </div>
+        <div class="fg">
+          <label>Categoria</label>
+          <select id="exp-cat">
+            <option value="">Selecione...</option>
+            <optgroup label="Necessidades (50%)">
+              <option value="Moradia">Moradia</option>
+              <option value="Saude">Sa&uacute;de</option>
+              <option value="Educacao">Educa&ccedil;&atilde;o</option>
+              <option value="Cartao">Cart&atilde;o de Cr&eacute;dito</option>
+              <option value="Transporte">Transporte</option>
+            </optgroup>
+            <optgroup label="Desejos (30%)">
+              <option value="Lazer">Lazer / Esporte</option>
+              <option value="Assinaturas"> Assinaturas</option>
+              <option value="Vestuario"> Vestu&aacute;rio</option>
+              <option value="Outros">Outros Desejos</option>
+            </optgroup>
+            <optgroup label="Futuro (20%)">
+              <option value="Investimentos">Investimentos</option>
+              <option value="Reserva">Reserva de Emerg&ecirc;ncia</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="toggle-row" id="rec-toggle" onclick="toggleRec()">
+          <span class="toggle-label">GASTO RECORRENTE</span>
+          <div class="toggle-track">
+            <div class="toggle-thumb"></div>
+          </div>
+        </div>
+        <input type="hidden" id="exp-rec" value="0"/>
+        <button class="btn btn-lime btn-full" onclick="addExpense()">+ Adicionar Lan&ccedil;amento</button>
+        <div class="manage-row">
+          <button class="btn btn-glass btn-sm" onclick="clearTransactions()">&#x21BA; Limpar m&ecirc;s</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAll()">&#x2715; Limpar tudo</button>
+        </div>
+      </div>
+    </div>
+    <div class="card reveal d3" style="align-self:start">
+      <div class="card-title">Lan&ccedil;amentos do M&ecirc;s</div>
+      <div id="tx-list-2"><div class="empty"><div class="empty-g">&#x1F4C2;</div><p>Nenhum lan&ccedil;amento</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- METAS -->
+<div class="page" id="page-metas">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-family:var(--fd);font-size:2rem;letter-spacing:.02em">Metas Financeiras</div>
+      <div style="font-size:.8rem;color:var(--mist);margin-top:2px">Defina objetivos e acompanhe o progresso</div>
+    </div>
+    <button class="btn btn-lime" onclick="openGoalModal()">+ Nova Meta</button>
+  </div>
+  <div id="goals-grid" class="g3"></div>
+</div>
+
+<!-- PATRIMONIO -->
+<div class="page" id="page-patrimonio">
+  <div class="g2" style="align-items:start">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card reveal d2">
+        <div class="sec-lbl">Patrim&ocirc;nio Total</div>
+        <div class="pat-big" id="pat-total">R$ 0,00</div>
+        <div class="pat-sub">Soma de todos os investimentos registrados</div>
+        <div class="pat-row" id="pat-stats"></div>
+        <div>
+          <div style="font-family:var(--fm);font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ghost);margin-bottom:8px">Meta de Patrim&ocirc;nio</div>
+          <div class="income-row">
+            <input type="number" id="pat-goal-input" placeholder="Meta R$" min="0" step="100"/>
+            <button class="btn btn-glass btn-sm" onclick="savePatGoal()">Salvar</button>
+          </div>
+          <div id="pat-goal-bar" style="margin-top:14px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card reveal d3" style="align-self:start">
+      <div class="card-title">Evolu&ccedil;&atilde;o do Patrim&ocirc;nio</div>
+      <div style="height:260px;position:relative">
+        <canvas id="pat-chart"></canvas>
+        <div id="pat-empty" class="empty" style="display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center">
+          <div class="empty-g">&#x1F4C8;</div><p>Registre investimentos para ver a evolu&ccedil;&atilde;o</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RELATORIOS -->
+<div class="page" id="page-relatorios">
+  <div style="font-family:var(--fd);font-size:2rem;letter-spacing:.02em;margin-bottom:20px">Relat&oacute;rios</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title">Evolu&ccedil;&atilde;o Mensal</div>
+    <div style="font-family:var(--fm);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ghost);margin-bottom:12px">Gastos &middot; Investimentos &middot; Saldo &mdash; &uacute;ltimos 12 meses</div>
+    <div style="height:280px"><canvas id="line-chart"></canvas></div>
+  </div>
+  <div class="g2" style="align-items:start">
+    <div class="card">
+      <div class="card-title">Gastos por Categoria</div>
+      <div style="height:220px"><canvas id="bar-chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recorrentes Ativos</div>
+      <div id="rec-list"><div class="empty"><div class="empty-g">&#x267B;&#xFE0F;</div><p>Nenhum recorrente</p></div></div>
+    </div>
+  </div>
+</div>
+<!-- CONFIG -->
+<div class="page" id="page-config">
+  <div style="font-family:var(--fd);font-size:2rem;letter-spacing:.02em;margin-bottom:20px">Configura&ccedil;&otilde;es</div>
+  <div class="g2" style="align-items:start">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="card-title">Backup &amp; Restaura&ccedil;&atilde;o</div>
+        <p style="font-size:.82rem;color:var(--mist);margin-bottom:16px;line-height:1.6">Salve todos os seus dados em JSON para n&atilde;o perder nada ao limpar o navegador.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-cyan" onclick="backupJSON()">&#x1F4BE; Salvar Backup</button>
+          <button class="btn btn-glass" onclick="document.getElementById('restore-in').click()">&#x1F4C2; Restaurar Backup</button>
+          <input type="file" id="restore-in" accept=".json" style="display:none"/>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Zona de Perigo</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-glass btn-sm" onclick="clearTransactions()">&#x21BA; Limpar m&ecirc;s</button>
+          <button class="btn btn-danger btn-sm" onclick="clearAll()">&#x2715; Apagar tudo</button>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="align-self:start">
+      <div class="card-title">Sobre</div>
+      <div style="font-size:.82rem;color:var(--mist);line-height:2">
+        <p>&#x1F4F1; Vers&atilde;o 1.0</p>
+        <p>&#x1F512; 100% local </p>
+        <p>Desenvolvido por Borel &#x00AE;</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/utils.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/alerts.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/transactions.js"></script>
+<script src="js/goals.js"></script>
+<script src="js/patrimonio.js"></script>
+<script src="js/reports.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
+
+
